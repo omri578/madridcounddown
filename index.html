@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="he" dir="ltr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ספירה לאחור למדריד</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;700;900&display=swap');
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background: linear-gradient(135deg, #c60b1e 0%, #8b0000 40%, #1a0a00 100%);
+      font-family: 'Poppins', sans-serif;
+      overflow: hidden;
+      position: relative;
+    }
+
+    /* Subtle background pattern */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image: radial-gradient(circle at 20% 50%, rgba(255,215,0,0.08) 0%, transparent 50%),
+                        radial-gradient(circle at 80% 20%, rgba(255,255,255,0.05) 0%, transparent 40%);
+      pointer-events: none;
+    }
+
+    .title {
+      font-size: clamp(2.5rem, 8vw, 6rem);
+      font-weight: 900;
+      color: #ffd700;
+      letter-spacing: 4px;
+      text-transform: uppercase;
+      text-shadow: 0 0 40px rgba(255, 215, 0, 0.5), 0 4px 20px rgba(0,0,0,0.5);
+      margin-bottom: 10px;
+      text-align: center;
+    }
+
+    .subtitle {
+      font-size: clamp(1rem, 3vw, 1.5rem);
+      color: rgba(255,255,255,0.7);
+      font-weight: 300;
+      letter-spacing: 6px;
+      text-transform: uppercase;
+      margin-bottom: 60px;
+      text-align: center;
+    }
+
+    .countdown {
+      display: flex;
+      gap: clamp(16px, 4vw, 40px);
+      align-items: center;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+
+    .unit {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .number {
+      font-size: clamp(4rem, 14vw, 10rem);
+      font-weight: 900;
+      color: #fff;
+      line-height: 1;
+      text-shadow: 0 0 60px rgba(255,255,255,0.3);
+      background: rgba(255,255,255,0.07);
+      border: 1px solid rgba(255,255,255,0.12);
+      border-radius: 20px;
+      padding: 20px 30px;
+      min-width: clamp(130px, 22vw, 220px);
+      text-align: center;
+      backdrop-filter: blur(10px);
+      transition: transform 0.1s ease;
+    }
+
+    .number.flip {
+      transform: scale(0.95);
+    }
+
+    .label {
+      font-size: clamp(0.75rem, 2vw, 1.1rem);
+      color: #ffd700;
+      letter-spacing: 4px;
+      text-transform: uppercase;
+      font-weight: 700;
+    }
+
+    .separator {
+      font-size: clamp(3rem, 10vw, 7rem);
+      font-weight: 900;
+      color: rgba(255,215,0,0.6);
+      line-height: 1;
+      margin-top: -30px;
+    }
+
+    .date-line {
+      margin-top: 60px;
+      font-size: clamp(0.85rem, 2.5vw, 1.2rem);
+      color: rgba(255,255,255,0.45);
+      letter-spacing: 3px;
+      text-align: center;
+    }
+
+    /* Responsive: hide separators on small screens */
+    @media (max-width: 600px) {
+      .separator { display: none; }
+      .countdown { gap: 12px; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="title">מדריד</div>
+  <div class="subtitle">✈ ספירה לאחור ✈</div>
+
+  <div class="countdown">
+    <div class="unit">
+      <div class="number" id="days">00</div>
+      <div class="label">ימים</div>
+    </div>
+
+    <div class="separator">:</div>
+
+    <div class="unit">
+      <div class="number" id="hours">00</div>
+      <div class="label">שעות</div>
+    </div>
+
+    <div class="separator">:</div>
+
+    <div class="unit">
+      <div class="number" id="minutes">00</div>
+      <div class="label">דקות</div>
+    </div>
+
+    <div class="separator">:</div>
+
+    <div class="unit">
+      <div class="number" id="seconds">00</div>
+      <div class="label">שניות</div>
+    </div>
+  </div>
+
+  <div class="date-line">20 באפריל 2026</div>
+
+  <script>
+    const target = new Date('2026-04-20T00:00:00');
+
+    function pad(n) {
+      return String(n).padStart(2, '0');
+    }
+
+    function update() {
+      const now = new Date();
+      const diff = target - now;
+
+      if (diff <= 0) {
+        document.querySelector('.subtitle').textContent = '🎉 הגיע הזמן! 🎉';
+        ['days','hours','minutes','seconds'].forEach(id => document.getElementById(id).textContent = '00');
+        return;
+      }
+
+      const days    = Math.floor(diff / (1000 * 60 * 60 * 24));
+      const hours   = Math.floor((diff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+      const minutes = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
+      const seconds = Math.floor((diff % (1000 * 60)) / 1000);
+
+      setVal('days',    pad(days));
+      setVal('hours',   pad(hours));
+      setVal('minutes', pad(minutes));
+      setVal('seconds', pad(seconds));
+    }
+
+    function setVal(id, val) {
+      const el = document.getElementById(id);
+      if (el.textContent !== val) {
+        el.classList.add('flip');
+        setTimeout(() => { el.textContent = val; el.classList.remove('flip'); }, 100);
+      }
+    }
+
+    update();
+    setInterval(update, 1000);
+  </script>
+</body>
+</html>
